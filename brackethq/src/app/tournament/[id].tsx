@@ -4,10 +4,10 @@ import Constants from "expo-constants";
 import { colors } from "../stylingcolors"
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const Settings = () => {
+const Details = () => {
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>Settings</Text>
+      <Text style={styles.title}>Hier komen details</Text>
     </SafeAreaView>
   );
 };
@@ -28,4 +28,4 @@ const styles = StyleSheet.create({
   }
 });
 
-export default Settings;
+export default Details;

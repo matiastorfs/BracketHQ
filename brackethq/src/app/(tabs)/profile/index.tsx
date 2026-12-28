@@ -1,14 +1,23 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
+import Constants from "expo-constants";
+import { colors } from "../../stylingcolors";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { colors } from "./stylingcolors";
+import NotLoggedIn from "../../notLoggedInPage";
 
-const Index = () => {
+const Profile = () => {
+  
+    //Tijdelijk ----------------------------
+  const isLoggedIn = false;
+
+  if (!isLoggedIn) {
+    return <NotLoggedIn />;
+  }
+  //Tijdelijk ----------------------------
+  
   return (
     <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>BracketHQ</Text>
-      <Text style={styles.subtitle}>Mijn Actieve Toernooien</Text>
-      <View />
+      <Text style={styles.title}>Profiel</Text>
     </SafeAreaView>
   );
 };
@@ -16,7 +25,7 @@ const Index = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingTop: 16,
+    paddingTop: Constants.statusBarHeight + 16,
     paddingHorizontal: 20,
     backgroundColor: colors.background,
   },
@@ -26,12 +35,7 @@ const styles = StyleSheet.create({
     color: colors.accent,
     textAlign: "center",
     marginBottom: 24,
-  },
-  subtitle: {
-    fontSize: 20,
-    fontWeight: "500",
-    color: colors.text,
-  },
+  }
 });
 
-export default Index;
+export default Profile;

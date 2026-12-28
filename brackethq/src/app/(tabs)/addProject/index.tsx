@@ -1,11 +1,73 @@
 import React, { useState } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { colors } from "../stylingcolors";
+import { colors } from "../../stylingcolors";
+import { Tournament } from "../../../../types/tournament";
+import { supabase } from "../../../../lib/supabase";
+import NotLoggedIn from "../../notLoggedInPage";
 
 export default function AddProject() {
+
+  //Tijdelijk ----------------------------
+  const isLoggedIn = false;
+
+  if (!isLoggedIn) {
+    return <NotLoggedIn />;
+  }
+  //Tijdelijk ----------------------------
+
     const [tournamentName, setTournamentName] = useState("");
+    const [game, setGame] = useState("FIFA 24");
+    const [isTeam, setIsTeam] = useState(true);
+    const [playerCount, setPlayerCount] = useState(8);
+    const [playersPerTeam, setPlayersPerTeam] = useState(2);
+
+    const decreasePlayers = () => {
+      if (playerCount > 2) {
+        setPlayerCount(playerCount - 1);
+      }
+    };
+
+    const increasePalayers = () => {
+      setPlayerCount(playerCount + 1);
+    };
+
+    const decreaseTeamSize = () => {
+      if (playersPerTeam > 1) {
+        setPlayersPerTeam(playersPerTeam - 1);
+      }
+    };
+
+    const increaseTeamSize = () => {
+      setPlayersPerTeam(playersPerTeam + 1);
+    };
     
+    const saveTournament = async () => {
+  if (!tournamentName) {
+    Alert.alert("Let op", "Vul eerst een toernooi naam in.");
+    return;
+  }
+
+  const insertData: Tournament = {
+    name: tournamentName,
+    game: game,
+    participant_count: playerCount,
+    is_team: isTeam,
+    players_per_team: isTeam ? playersPerTeam : null,
+    status: "actief",
+  };
+
+  const { error } = await supabase.from("tournaments").insert(insertData);
+
+  if (error) {
+    Alert.alert("Fout", error.message);
+    return;
+  }
+
+  Alert.alert("Gelukt", "Toernooi toegevoegd");
+  setTournamentName("");
+};
+
   return (
     <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       <ScrollView contentContainerStyle={styles.content}>
@@ -18,73 +80,89 @@ export default function AddProject() {
 
         <Text style={styles.heading}>NIEUW TOERNOOI AANMAKEN</Text>
 
+        
         <Text style={styles.fieldLabel}>Toernooi Naam</Text>
         <TextInput
-        onChangeText={setTournamentName}
-        placeholder="bijv. FIFA 24 Weekend Cup"
-        placeholderTextColor="#6E8A90"
-        style={styles.inputActive}
+          value={tournamentName}
+          onChangeText={setTournamentName}
+          placeholder="bijv. FIFA 24 Weekend Cup"
+          placeholderTextColor="#6E8A90"
+          style={styles.inputActive}
         />
 
-        <Text style={styles.fieldLabel}>Game Selectie</Text>
-        <View style={styles.box}>
-          <Text style={styles.mutedText}>🎮  Kies een game...</Text>
-        </View>
+        <Text style={styles.fieldLabel}>Game</Text>
+        <TextInput
+          value={game}
+          onChangeText={setGame}
+          placeholder="bijv. FIFA 24"
+          placeholderTextColor="#6E8A90"
+          style={styles.inputActive}
+        />
 
         <Text style={styles.fieldLabel}>Aantal Teams/Spelers</Text>
         <View style={styles.row}>
-          <View style={[styles.segment, styles.segmentActive]}>
-            <Text style={styles.segmentActiveText}>👥 TEAM (vs TEAM)</Text>
-          </View>
-          <View style={styles.segment}>
-            <Text style={styles.segmentText}>👤 SOLO (vs SOLO)</Text>
-          </View>
+          <Pressable
+            onPress={() => setIsTeam(true)}
+            style={[styles.segment, isTeam && styles.segmentActive]}
+          >
+            <Text style={isTeam ? styles.segmentActiveText : styles.segmentText}>
+              👥 TEAM (vs TEAM)
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() => setIsTeam(false)}
+            style={[styles.segment, !isTeam && styles.segmentActive]}
+          >
+            <Text style={!isTeam ? styles.segmentActiveText : styles.segmentText}>
+              👤 SOLO (vs SOLO)
+            </Text>
+          </Pressable>
         </View>
 
         <View style={styles.stepperRow}>
-          <View style={styles.stepperBtn}>
+          <Pressable 
+            onPress={decreasePlayers} 
+            style={styles.stepperBtn}>
             <Text style={styles.minus}>−</Text>
-          </View>
-          <Text style={styles.value}>8 teams/spelers</Text>
-          <View style={styles.stepperBtn}>
+          </Pressable>
+
+          <Text style={styles.value}>
+            {playerCount} {isTeam ? "teams" : "spelers"}
+          </Text>
+
+          <Pressable 
+            onPress={increasePalayers} 
+            style={styles.stepperBtn}>
             <Text style={styles.plus}>+</Text>
-          </View>
+          </Pressable>
         </View>
 
-        <Text style={styles.fieldLabel}>Aantal spelers per team</Text>
-        <View style={styles.stepperRow}>
-          <View style={styles.stepperBtn}>
-            <Text style={styles.minus}>−</Text>
-          </View>
-          <Text style={styles.value}>2 spelers per team</Text>
-          <View style={styles.stepperBtn}>
-            <Text style={styles.plus}>+</Text>
-          </View>
-        </View>
+        {isTeam && (
+          <View>
+            <Text style={styles.fieldLabel}>Aantal spelers per team</Text>
+            <View style={styles.stepperRow}>
+              <Pressable 
+                onPress={decreaseTeamSize} 
+                style={styles.stepperBtn}>
+                <Text style={styles.minus}>−</Text>
+              </Pressable>
 
-        <Text style={styles.fieldLabel}>Toernooi Type</Text>
-        <View style={styles.row}>
-          <View style={[styles.segment, styles.segmentActive]}>
-            <Text style={styles.segmentActiveText}>SINGLE EL.</Text>
+              <Text style={styles.value}>
+                {playersPerTeam} spelers per team
+                </Text>
+
+              <Pressable 
+                onPress={increaseTeamSize} 
+                style={styles.stepperBtn}>
+                <Text style={styles.plus}>+</Text>
+              </Pressable>
+            </View>
           </View>
-          <View style={styles.segment}>
-            <Text style={styles.segmentText}>ROUND ROBIN</Text>
-          </View>
-        </View>
+        )}
 
-        <Text style={styles.fieldLabel}>Toernooi Datum &amp; Tijd</Text>
-        <View style={styles.box}>
-          <Text style={styles.mutedText}>Dtl: Datum &amp; Tijd</Text>
-          <Text style={styles.mutedText}>🕒</Text>
-        </View>
-
-        <Text style={styles.draftText}>
-          Of <Text style={styles.accentText}>[ Toevoegen aan concepten ]</Text>
-        </Text>
-
-        <View style={styles.button}>
+        <Pressable style={styles.button} onPress={() => saveTournament()}>
           <Text style={styles.buttonText}>Toernooi Aanmaken →</Text>
-        </View>
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );
