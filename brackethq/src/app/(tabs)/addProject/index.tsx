@@ -3,7 +3,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors } from "../../stylingcolors";
 import { Tournament } from "../../../../types/tournament";
-import { supabase } from "../../../../lib/supabase";
+import { supabase } from "../../../lib/supabase";
 import NotLoggedIn from "../../notLoggedInPage";
 
 export default function AddProject() {

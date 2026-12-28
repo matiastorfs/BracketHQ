@@ -3,7 +3,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Link } from "expo-router";
 import { colors } from "../stylingcolors";
 import { Tournament } from "../../../types/tournament";
-import { supabase } from "../../../lib/supabase";
+import { supabase } from "../../lib/supabase";
 import { StyleSheet, Text, Alert, FlatList, Pressable } from "react-native";
 
 const Index = () => {
@@ -51,9 +51,7 @@ const Index = () => {
         onRefresh={() => loadTournaments(true)}
         renderItem={({ item }) => (
           <Link
-            href={{ pathname: "/tournament/[id]", params: { id: String(item.id) } }}
-            asChild
-          >
+            href={{ pathname: "/tournament/[id]", params: { id: String(item.id) } }} asChild>
             <Pressable
               style={StyleSheet.flatten([
                 styles.card,
@@ -66,7 +64,7 @@ const Index = () => {
               </Text>
               <Text style={styles.meta}>
                 {item.participant_count}{" "}
-                {item.is_team ? `teams (${item.players_per_team}/team)` : "spelers"}
+                {item.is_team ? `teams (${item.players_per_team} spelers / team)` : "spelers"}
               </Text>
             </Pressable>
           </Link>
