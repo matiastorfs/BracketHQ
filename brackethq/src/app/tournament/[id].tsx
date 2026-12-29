@@ -1,7 +1,7 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Constants from "expo-constants";
-import { colors } from "../stylingcolors"
+import { colors } from "../../stylingcolors"
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const Details = () => {

@@ -1,52 +1,96 @@
-import React from "react";
-import { Keyboard, KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, TouchableWithoutFeedback, View } from "react-native";
-import { Link } from "expo-router";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { colors } from "../../stylingcolors";
+import { useContext, useState } from "react";
+import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableWithoutFeedback,
+  View,
+} from "react-native";
+import { Link, router } from "expo-router";
+import { colors } from "../../../stylingcolors";
+import { AuthContext } from "../../../context/AuthContext";
 
 const LoginScreen = () => {
+  const { signIn } = useContext(AuthContext);
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const onSignIn = async () => {
+    setError(null);
+
+    if (!email.trim() || !password) {
+      setError("Vul je e-mailadres en wachtwoord in.");
+      return;
+    }
+
+    setLoading(true)
+      const melding = await signIn(email, password);
+      setError(melding);
+      setLoading(false);
+      router.replace("/");
+  };
+
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-    <KeyboardAvoidingView style={styles.container}>
-      <Text style={styles.title}>BracketHQ</Text>
+      <KeyboardAvoidingView style={styles.container}>
+        <Text style={styles.title}>BracketHQ</Text>
 
-      <View style={styles.card}>
-        <Text style={styles.heading}>Inloggen</Text>
+        <View style={styles.card}>
+          <Text style={styles.heading}>Inloggen</Text>
 
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>E-mailadres</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="naam@gmail.com"
-            placeholderTextColor="#5C7A80"
-            keyboardType="email-address"
-          />
-        </View>
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>E-mailadres</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="naam@gmail.com"
+              placeholderTextColor="#5C7A80"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              value={email}
+              onChangeText={setEmail}
+            />
+          </View>
 
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Wachtwoord</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="*****"
-            placeholderTextColor="#5C7A80"
-            secureTextEntry
-          />
-        </View>
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Wachtwoord</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="•••••"
+              placeholderTextColor="#5C7A80"
+              secureTextEntry
+              value={password}
+              onChangeText={setPassword}
+            />
+          </View>
 
-        <Pressable style={styles.button}>
-          <Text style={styles.buttonText}>Inloggen</Text>
-        </Pressable>
+          {error && <Text style={styles.error}>{error}</Text>}
 
-        <Link href="/register" asChild>
-          <Pressable style={styles.linkButton}>
-            <Text style={styles.linkText}>
-              Nog geen account?
-              <Text style={styles.linkHighlight}> Maak er een aan</Text>
+          <Pressable
+            style={[styles.button, loading && styles.buttonDisabled]}
+            onPress={onSignIn}
+            disabled={loading}
+          >
+            <Text style={styles.buttonText}>
+              {loading ? "Bezig..." : "Inloggen"}
             </Text>
           </Pressable>
-        </Link>
-      </View>
-    </KeyboardAvoidingView>
+
+          <Link href="/register" asChild>
+            <Pressable style={styles.linkButton}>
+              <Text style={styles.linkText}>
+                Nog geen account?
+                <Text style={styles.linkHighlight}> Maak er een aan</Text>
+              </Text>
+            </Pressable>
+          </Link>
+        </View>
+      </KeyboardAvoidingView>
     </TouchableWithoutFeedback>
   );
 };
@@ -97,12 +141,20 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: 15,
   },
+  error: {
+    color: "#F87171",
+    fontSize: 13,
+    textAlign: "center",
+  },
   button: {
     backgroundColor: colors.accent,
     padding: 14,
     borderRadius: 10,
     alignItems: "center",
     marginTop: 4,
+  },
+  buttonDisabled: {
+    opacity: 0.6,
   },
   buttonText: {
     color: "#081E24",

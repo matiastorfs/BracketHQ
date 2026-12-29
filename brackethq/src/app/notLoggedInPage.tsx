@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import Constants from "expo-constants";
 import { Link } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { colors } from "./stylingcolors";
+import { colors } from "../stylingcolors";
 
 const NotLoggedIn = () => {
   return (

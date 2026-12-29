@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Link } from "expo-router";
-import { colors } from "../stylingcolors";
+import { colors } from "../../stylingcolors";
 import { Tournament } from "../../../types/tournament";
 import { supabase } from "../../lib/supabase";
 import { StyleSheet, Text, Alert, FlatList, Pressable } from "react-native";

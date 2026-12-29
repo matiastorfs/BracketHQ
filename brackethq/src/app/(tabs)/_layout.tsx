@@ -1,6 +1,6 @@
 import { Stack } from "expo-router";
 import { NativeTabs } from 'expo-router/native-tabs';
-import { colors } from "../stylingcolors";
+import { colors } from "../../stylingcolors";
 
 
 export default function TabLayout() {

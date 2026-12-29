@@ -1,19 +1,20 @@
-import React from "react";
+import React, { useContext } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Constants from "expo-constants";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { colors } from "../../stylingcolors";
+import { colors } from "../../../stylingcolors";
 import NotLoggedIn from "../../notLoggedInPage";
+import { AuthContext } from "../../../context/AuthContext";
 
 const Profile = () => {
-  // Tijdelijk ----------------------------
-  const isLoggedIn = true;
+  const { session, loading } = useContext(AuthContext);
 
-  if (!isLoggedIn) {
+  if (!session) {
     return <NotLoggedIn />;
   }
-  // Tijdelijk ----------------------------
+
+  const username = session.user.user_metadata?.username;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -25,7 +26,7 @@ const Profile = () => {
           <Ionicons name="person-outline" size={64} color={colors.accent} />
         </View>
 
-        <Text style={styles.username}>GAMER_JONAS_93</Text>
+        <Text style={styles.username}>{username}</Text>
 
         <View style={styles.statsRow}>
           <View style={styles.statCard}>

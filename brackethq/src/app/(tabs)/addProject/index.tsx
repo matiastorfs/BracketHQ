@@ -1,20 +1,18 @@
-import React, { useState } from "react";
+import { useContext, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { colors } from "../../stylingcolors";
+import { colors } from "../../../stylingcolors";
 import { Tournament } from "../../../../types/tournament";
 import { supabase } from "../../../lib/supabase";
 import NotLoggedIn from "../../notLoggedInPage";
+import { AuthContext } from "@/context/AuthContext";
 
 export default function AddProject() {
+  const { session, loading } = useContext(AuthContext);
 
-  //Tijdelijk ----------------------------
-  const isLoggedIn = false;
-
-  if (!isLoggedIn) {
-    return <NotLoggedIn />;
-  }
-  //Tijdelijk ----------------------------
+    if (!session) {
+      return <NotLoggedIn />;
+    }
 
     const [tournamentName, setTournamentName] = useState("");
     const [game, setGame] = useState("FIFA 24");

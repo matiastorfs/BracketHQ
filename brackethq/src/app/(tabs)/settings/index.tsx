@@ -1,13 +1,16 @@
-import React, { useState } from "react";
+import { useContext, useState } from "react";
 import { StyleSheet, Switch, Text, TouchableOpacity, View } from "react-native";
 import Constants from "expo-constants";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { colors } from "../../stylingcolors";
+import { colors } from "../../../stylingcolors";
+import { AuthContext } from "../../../context/AuthContext";
+import { router } from "expo-router";
 
 const Settings = () => {
   // Tijdelijke UI-state voor de switch (later koppelen aan je theme/context)
   const [isLightMode, setIsLightMode] = useState(false);
+  const { signOut } = useContext(AuthContext);
 
   const handleAccountPress = () => {
     // TODO: navigeer naar accountgegevens of open modal
@@ -22,8 +25,9 @@ const Settings = () => {
     // TODO: bewaar voorkeur in AsyncStorage / ThemeContext
   };
 
-  const handleLogout = () => {
-    // TODO: supabase.auth.signOut() + redirect naar /login
+  const handleLogout = async () => {
+    await signOut();
+    router.replace("/");
   };
 
   return (
