@@ -1,5 +1,5 @@
 import { useCallback, useContext, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {  Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import Constants from "expo-constants";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -31,6 +31,7 @@ const TournamentDetailPage = () => {
   const [teamRosters, setTeamRosters] = useState<TeamRoster[]>([]);
   const [soloPlayers, setSoloPlayers] = useState<string[]>([]);
   const [matches, setMatches] = useState<MatchRecord[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
 
   async function createInitialBracket(tournamentId: string, participantNames: string[]) {
     await supabase.from("tournament_matches").delete().eq("tournament_id", tournamentId);
@@ -139,14 +140,20 @@ const TournamentDetailPage = () => {
       .order("round", { ascending: true })
       .order("match_number", { ascending: true });
 
-    if (
-      (!savedMatches || savedMatches.length === 0) &&
-      session?.user?.id === tournamentData.host_id
-    ) {
+    if ((!savedMatches || savedMatches.length === 0) && session?.user?.id === tournamentData.host_id) {
       const generated = await createInitialBracket(tournamentData.id, bracketNames);
       setMatches(generated);
     } else {
       setMatches(savedMatches ?? []);
+    }
+  }
+
+  async function handleRefresh() {
+    setRefreshing(true);
+    try {
+      await fetchTournamentData();
+    } finally {
+      setRefreshing(false);
     }
   }
 
@@ -239,7 +246,7 @@ const TournamentDetailPage = () => {
   }
   rounds.sort((a, b) => a - b);
 
-function handleMakeQRCodeButton() {
+  function handleMakeQRCodeButton() {
     if (!tournament) return;
 
     router.push(`/tournament/QR?id=${tournament.id}`);
@@ -259,22 +266,32 @@ function handleMakeQRCodeButton() {
         {tournament.status}
       </Text>
 
-      {isHost && (
-        <View style={styles.hostActions}>
-          <Pressable style={styles.editButton} onPress={handleEditParticipants}>
-            <Text style={styles.editButtonText}>Edit participants</Text>
-          </Pressable>
+      {
+        isHost && (
+          <View style={styles.hostActions}>
+            <Pressable style={styles.editButton} onPress={handleEditParticipants}>
+              <Text style={styles.editButtonText}>Edit participants</Text>
+            </Pressable>
 
-          <Pressable style={styles.Button} onPress={handleMakeQRCodeButton}>
-            <Text style={styles.ButtonText}>QR Code</Text>
-          </Pressable>
-        </View>
-      )}
+            <Pressable style={styles.Button} onPress={handleMakeQRCodeButton}>
+              <Text style={styles.ButtonText}>QR Code</Text>
+            </Pressable>
+          </View>
+        )
+      }
 
       <ScrollView
         style={styles.flex}
         contentContainerStyle={styles.verticalScroll}
         nestedScrollEnabled
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor={colors.accent}
+            colors={[colors.accent]}
+          />
+        }
       >
         <ScrollView
           horizontal

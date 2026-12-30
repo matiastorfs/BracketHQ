@@ -1,19 +1,18 @@
 import React, { useContext, useState } from "react";
-import { Alert, StyleSheet, Text, View, Image, Pressable } from "react-native";
+import {  ActivityIndicator, Alert, StyleSheet, Text, View, Image, Pressable  } from "react-native";
 import Constants from "expo-constants";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors } from "../../../stylingcolors";
 import NotLoggedIn from "../../notLoggedInPage";
 import { AuthContext } from "../../../context/AuthContext";
-import * as ImagePicker from 'expo-image-picker';
+import * as ImagePicker from "expo-image-picker";
 import { supabase } from "../../../lib/supabase";
 
 const Profile = () => {
   const { session, loading } = useContext(AuthContext);
   const [image, setImage] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
-
 
   if (!session) {
     return <NotLoggedIn />;
@@ -22,12 +21,55 @@ const Profile = () => {
   const username = session.user.user_metadata?.username;
   const activeTournaments = session.user.user_metadata?.active_tournaments;
   const expiredTournaments = session.user.user_metadata?.expired_tournaments;
+  const avatar_url = session?.user.user_metadata?.avatar_url ?? null;
+  const displayedAvatar = image ?? avatar_url;
+
+  const uploadAvatar = async (uri: string, userId: string) => {
+
+    setUploading(true);
+    
+    try {
+      const response = await fetch(uri);
+      const arrayBuffer = await response.arrayBuffer();
+      const filePath = `${userId}/avatar.jpg`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("avatars")
+        .upload(filePath, arrayBuffer, {
+          contentType: "image/jpeg",
+          upsert: true,
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabase.storage.from("avatars").getPublicUrl(filePath);
+      const publicUrl = data.publicUrl;
+
+      const { error: updateError } = await supabase.auth.updateUser({
+        data: { avatar_url: publicUrl },
+      });
+
+      if (updateError) {
+        Alert.alert("Error met updaten")
+      };
+
+      setImage(publicUrl);
+    } catch (error: any) {
+      Alert.alert("Kon profielfoto niet opslaan.");
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const pickImage = async () => {
+  if (uploading) return;
+  setUploading(true); //Ik laat het hier laden omdat het er raar uit ziet als ik klik en het menu nog niet open gaat
+
+  try {
     const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
     if (!permissionResult.granted) {
-      Alert.alert('Toegang nodig', 'Geef toegang om je galerij te openen');
+      Alert.alert("Geef toegang om je galerij te openen");
       return;
     }
 
@@ -39,23 +81,38 @@ const Profile = () => {
     });
 
     if (!result.canceled) {
-      setImage(result.assets[0].uri);
+      const localUri = result.assets[0].uri;
+      setImage(localUri);
+      await uploadAvatar(localUri, session.user.id);
     }
-  };
-
-  
-  const avatar_url = session?.user.user_metadata?.avatar_url ?? null
-
+  } finally {
+    setUploading(false);
+  }
+};
 
   return (
     <SafeAreaView style={styles.container}>
       <Text style={styles.brand}>BracketHQ</Text>
       <Text style={styles.subtitle}>Mijn profiel</Text>
 
-        <View style={styles.profileCard}>
-        <Pressable style={styles.avatarBox} onPress={pickImage}>
+      <View style={styles.profileCard}>
+        <Pressable
+          style={styles.avatarBox}
+          onPress={pickImage}
+          disabled={uploading}
+        >
           {
-            image && <Image source={{ uri: image }} />
+            displayedAvatar ?
+            (<Image source={{ uri: displayedAvatar }} style={styles.avatarImage} />) 
+            : (<Ionicons name="person-outline" size={40} color={colors.accent} />
+            )
+          }
+          {
+            uploading && (
+              <View style={styles.uploadingOverlay}>
+                <ActivityIndicator color={colors.text}/>
+              </View>
+            )
           }
         </Pressable>
 
@@ -128,11 +185,22 @@ const styles = StyleSheet.create({
     borderColor: colors.accent,
     alignItems: "center",
     justifyContent: "center",
+    overflow: "hidden",
     shadowColor: colors.accent,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.45,
     shadowRadius: 14,
     elevation: 8,
+  },
+  avatarImage: {
+    width: "100%",
+    height: "100%",
+  },
+  uploadingOverlay: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: "rgba(8, 30, 36, 0.7)",
+    alignItems: "center",
+    justifyContent: "center",
   },
   username: {
     fontSize: 20,
