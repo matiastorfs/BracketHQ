@@ -226,26 +226,6 @@ const TournamentDetailPage = () => {
     await fetchTournamentData();
   }
 
-  async function resetBracket() {
-    if (!isHost || !tournament) return;
-
-    const { error: statusError } = await supabase
-      .from("tournaments")
-      .update({ status: "actief" })
-      .eq("id", tournament.id);
-
-    if (statusError) {
-      console.log("Status reset error:", statusError.message);
-      return;
-    }
-
-    setTournament({ ...tournament, status: "actief" });
-
-    const names = tournament.is_team ? teamRosters.map((t) => t.name) : soloPlayers;
-    const rebuilt = await createInitialBracket(tournament.id, names);
-    setMatches(rebuilt);
-  }
-
   function getTeamPlayers(teamName: string | null) {
     if (!tournament || !tournament.is_team || !teamName) return [];
     return teamRosters.find((t) => t.name === teamName)?.players ?? [];
@@ -258,6 +238,12 @@ const TournamentDetailPage = () => {
     }
   }
   rounds.sort((a, b) => a - b);
+
+function handleMakeQRCodeButton() {
+    if (!tournament) return;
+
+    router.push(`/tournament/QR?id=${tournament.id}`);
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -279,8 +265,8 @@ const TournamentDetailPage = () => {
             <Text style={styles.editButtonText}>Edit participants</Text>
           </Pressable>
 
-          <Pressable style={styles.resetButton} onPress={resetBracket}>
-            <Text style={styles.resetButtonText}>Reset bracket</Text>
+          <Pressable style={styles.Button} onPress={handleMakeQRCodeButton}>
+            <Text style={styles.ButtonText}>QR Code</Text>
           </Pressable>
         </View>
       )}
@@ -426,7 +412,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "700",
   },
-  resetButton: {
+  Button: {
     backgroundColor: "#081E24",
     borderWidth: 1,
     borderColor: "#193A42",
@@ -435,7 +421,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     alignItems: "center",
   },
-  resetButtonText: {
+  ButtonText: {
     color: "#9DB5BA",
     fontSize: 13,
     fontWeight: "700",
