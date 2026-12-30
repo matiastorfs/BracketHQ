@@ -2,17 +2,14 @@ import { useContext, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors } from "../../../stylingcolors";
-import { Tournament } from "../../../../types/tournament";
+import { Tournament } from "../../../types/tournament";
 import { supabase } from "../../../lib/supabase";
 import NotLoggedIn from "../../notLoggedInPage";
 import { AuthContext } from "@/context/AuthContext";
+import { router } from "expo-router";
 
 export default function AddProject() {
   const { session, loading } = useContext(AuthContext);
-
-    if (!session) {
-      return <NotLoggedIn />;
-    }
 
     const [tournamentName, setTournamentName] = useState("");
     const [game, setGame] = useState("FIFA 24");
@@ -20,15 +17,12 @@ export default function AddProject() {
     const [playerCount, setPlayerCount] = useState(8);
     const [playersPerTeam, setPlayersPerTeam] = useState(2);
 
-    const decreasePlayers = () => {
-      if (playerCount > 2) {
-        setPlayerCount(playerCount - 1);
-      }
-    };
+    if (!session) {
+      return <NotLoggedIn />;
+    }
 
-    const increasePalayers = () => {
-      setPlayerCount(playerCount + 1);
-    };
+    const hostName = session.user.user_metadata?.username;
+    const hostId = session.user.id;
 
     const decreaseTeamSize = () => {
       if (playersPerTeam > 1) {
@@ -40,11 +34,11 @@ export default function AddProject() {
       setPlayersPerTeam(playersPerTeam + 1);
     };
     
-    const saveTournament = async () => {
-  if (!tournamentName) {
-    Alert.alert("Let op", "Vul eerst een toernooi naam in.");
-    return;
-  }
+  const saveTournament = async () => {
+      if (!tournamentName) {
+        Alert.alert("Let op", "Vul eerst een toernooi naam in.");
+        return;
+    }
 
   const insertData: Tournament = {
     name: tournamentName,
@@ -53,17 +47,34 @@ export default function AddProject() {
     is_team: isTeam,
     players_per_team: isTeam ? playersPerTeam : null,
     status: "actief",
+    host_name: hostName,
+    host_id: hostId,
   };
+  
+  const { data, error } = await supabase.from("tournaments").insert(insertData).select("id, host_id").single();
 
-  const { error } = await supabase.from("tournaments").insert(insertData);
 
   if (error) {
     Alert.alert("Fout", error.message);
     return;
   }
 
+  const activeTournament = session.user.user_metadata?.active_tournaments
+  await supabase.auth.updateUser({
+    data: {
+      active_tournaments: activeTournament + 1,
+    },
+  });
+
   Alert.alert("Gelukt", "Toernooi toegevoegd");
   setTournamentName("");
+
+  const tournamentId = data.id;
+  
+  router.push({
+    pathname: "/addProject/participants",
+    params: { id: tournamentId },
+  });
 };
 
   return (
@@ -71,7 +82,7 @@ export default function AddProject() {
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.brandTitle}>BracketHQ</Text>
 
-        <Text style={styles.wizardLabel}>WIZARD 1/3</Text>
+        <Text style={styles.wizardLabel}>WIZARD 1/2</Text>
         <View style={styles.progressTrack}>
           <View style={styles.progressFill} />
         </View>
@@ -117,21 +128,30 @@ export default function AddProject() {
           </Pressable>
         </View>
 
-        <View style={styles.stepperRow}>
-          <Pressable 
-            onPress={decreasePlayers} 
-            style={styles.stepperBtn}>
-            <Text style={styles.minus}>−</Text>
+        <View style={styles.row}>
+          <Pressable
+            onPress={() => setPlayerCount(2)}
+            style={[styles.segment, playerCount === 2 && styles.segmentActive]}
+          >
+            <Text style={playerCount === 2 ? styles.segmentActiveText : styles.segmentText}>
+              2 {isTeam ? "teams" : "spelers"}
+            </Text>
           </Pressable>
-
-          <Text style={styles.value}>
-            {playerCount} {isTeam ? "teams" : "spelers"}
-          </Text>
-
-          <Pressable 
-            onPress={increasePalayers} 
-            style={styles.stepperBtn}>
-            <Text style={styles.plus}>+</Text>
+          <Pressable
+            onPress={() => setPlayerCount(4)}
+            style={[styles.segment, playerCount === 4 && styles.segmentActive]}
+          >
+            <Text style={playerCount === 4 ? styles.segmentActiveText : styles.segmentText}>
+              4 {isTeam ? "teams" : "spelers"}
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() => setPlayerCount(8)}
+            style={[styles.segment, playerCount === 8 && styles.segmentActive]}
+          >
+            <Text style={playerCount === 8 ? styles.segmentActiveText : styles.segmentText}>
+              8 {isTeam ? "teams" : "spelers"}
+            </Text>
           </Pressable>
         </View>
 
@@ -197,7 +217,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   progressFill: {
-    width: "33%",
+    width: "50%",
     height: "100%",
     backgroundColor: colors.accent,
   },

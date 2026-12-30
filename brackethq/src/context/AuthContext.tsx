@@ -43,7 +43,11 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
     email, 
     password, 
     options: {
-      data: { username },
+      data: { 
+        username,
+        active_tournaments: 0,
+        expired_tournaments: 0,
+      },
     },
  });
 

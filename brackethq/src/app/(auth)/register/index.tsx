@@ -15,7 +15,7 @@ const RegisterScreen = () => {
   const [loading, setLoading] = useState(false);
 
   const onSignUp = async () => {
-    console.log("REGISTER GEKLIKT", email);
+    console.log("klik", email);
     setError(null);
 
     if (!email.trim() || !password) {
@@ -96,7 +96,9 @@ return (
             />
           </View>
 
-          {error && <Text style={styles.error}>{error}</Text>}
+          {
+          error && <Text style={styles.error}>{error}</Text>
+          }
 
           <Pressable
             style={[styles.button, loading && styles.buttonDisabled]}

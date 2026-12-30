@@ -15,6 +15,8 @@ const Profile = () => {
   }
 
   const username = session.user.user_metadata?.username;
+  const activeTournaments = session.user.user_metadata?.active_tournaments;
+  const expiredTournaments = session.user.user_metadata?.expired_tournaments;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -34,7 +36,7 @@ const Profile = () => {
               <Ionicons name="people-outline" size={18} color={colors.accent} />
               <Text style={styles.statLabel}>Actief</Text>
             </View>
-            <Text style={styles.statValue}>2</Text>
+            <Text style={styles.statValue}>{activeTournaments}</Text>
           </View>
 
           <View style={styles.statCard}>
@@ -46,7 +48,7 @@ const Profile = () => {
               />
               <Text style={styles.statLabel}>Verlopen</Text>
             </View>
-            <Text style={styles.statValue}>5</Text>
+            <Text style={styles.statValue}>{expiredTournaments}</Text>
           </View>
         </View>
       </View>

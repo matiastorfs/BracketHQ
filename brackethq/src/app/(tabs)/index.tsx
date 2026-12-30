@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Link } from "expo-router";
+import { Link, useFocusEffect } from "expo-router";
 import { colors } from "../../stylingcolors";
-import { Tournament } from "../../../types/tournament";
+import { Tournament } from "../../types/tournament";
 import { supabase } from "../../lib/supabase";
 import { StyleSheet, Text, Alert, FlatList, Pressable } from "react-native";
 
@@ -18,12 +18,10 @@ const Index = () => {
       setLoading(true);
     }
 
-    const { data, error } = await supabase
-      .from("tournaments")
-      .select("*");
+    const { data, error } = await supabase.from("tournaments").select("*");
 
     if (error) {
-      Alert.alert("Fout bij laden", error.message);
+      Alert.alert("Fout bij laden");
       setLoading(false);
       setRefreshing(false);
       return;
@@ -34,9 +32,11 @@ const Index = () => {
     setRefreshing(false);
   };
 
-  useEffect(() => {
-    loadTournaments();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      loadTournaments();
+    }, [])
+  );
 
   return (
     <SafeAreaView style={styles.container}>
@@ -49,26 +49,30 @@ const Index = () => {
         contentContainerStyle={styles.list}
         refreshing={refreshing}
         onRefresh={() => loadTournaments(true)}
-        renderItem={({ item }) => (
-          <Link
-            href={{ pathname: "/tournament/[id]", params: { id: String(item.id) } }} asChild>
-            <Pressable
-              style={StyleSheet.flatten([
-                styles.card,
-                item.status === "actief" && styles.cardActive,
-              ])}
+        renderItem={({ item }) => {
+          const isDone = item.status === "Klaar";
+
+          return (
+            <Link
+              href={{ pathname: "/tournament/[id]", params: { id: String(item.id) } }}
+              asChild
             >
-              <Text style={styles.cardTitle}>{item.name}</Text>
-              <Text style={styles.meta}>
-                {item.game} · {item.status}
-              </Text>
-              <Text style={styles.meta}>
-                {item.participant_count}{" "}
-                {item.is_team ? `teams (${item.players_per_team} spelers / team)` : "spelers"}
-              </Text>
-            </Pressable>
-          </Link>
-        )}
+              <Pressable style={[styles.card, isDone && styles.cardDone]}>
+                <Text style={styles.cardTitle}>{item.name}</Text>
+                <Text style={[styles.meta, isDone && styles.metaDone]}>
+                  {item.game} · {item.status}
+                </Text>
+                <Text style={[styles.meta, isDone && styles.metaDone]}>
+                  {item.participant_count}{" "}
+                  {item.is_team ? `teams (${item.players_per_team} spelers / team)` : "spelers"}
+                </Text>
+                <Text style={[styles.meta, isDone && styles.metaDone]}>
+                  Host: {item.host_name}
+                </Text>
+              </Pressable>
+            </Link>
+          );
+        }}
       />
     </SafeAreaView>
   );
@@ -105,8 +109,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 14,
   },
-  cardActive: {
-    borderColor: colors.accent,
+  cardDone: {
+    backgroundColor: "#262A2C",
+    borderColor: "#5A6266",
   },
   cardTitle: {
     color: colors.text,
@@ -117,6 +122,9 @@ const styles = StyleSheet.create({
     color: "#9DB5BA",
     fontSize: 13,
     marginTop: 4,
+  },
+  metaDone: {
+    color: "#A8B0B3",
   },
 });
 
