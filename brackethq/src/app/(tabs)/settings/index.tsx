@@ -1,28 +1,31 @@
 import { useContext, useState } from "react";
-import { StyleSheet, Switch, Text, TouchableOpacity, View } from "react-native";
+import { Alert, Pressable, StyleSheet, Switch, Text, TouchableOpacity, View } from "react-native";
 import Constants from "expo-constants";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors } from "../../../stylingcolors";
 import { AuthContext } from "../../../context/AuthContext";
 import { router } from "expo-router";
+import { CameraView, CameraType, useCameraPermissions } from 'expo-camera';
 
 const Settings = () => {
-  // Tijdelijke UI-state voor de switch (later koppelen aan je theme/context)
   const [isLightMode, setIsLightMode] = useState(false);
   const { signOut } = useContext(AuthContext);
 
   const handleAccountPress = () => {
-    // TODO: navigeer naar accountgegevens of open modal
+
   };
 
   const handleNotificationsPress = () => {
-    // TODO: navigeer naar meldingsinstellingen
+
   };
 
   const handleToggleLightMode = (value: boolean) => {
     setIsLightMode(value);
-    // TODO: bewaar voorkeur in AsyncStorage / ThemeContext
+  };
+
+  const handleScanQrCodeButton = () => {
+    router.push("/QRScanner");
   };
 
   const handleLogout = async () => {
@@ -96,6 +99,20 @@ const Settings = () => {
             />
           </View>
         </View>
+      
+      <Pressable style={styles.card} onPress={handleScanQrCodeButton}>
+          <View style={styles.row}>
+            <View style={styles.rowLeft}>
+              <Ionicons
+                name="qr-code-outline"
+                size={20}
+                color={"#9DB5BA"}
+              />
+              <Text style={styles.rowLabel}>Scan QR Code</Text>
+            </View>
+          </View>
+        </Pressable>
+
       </View>
 
       <View style={styles.section}>
