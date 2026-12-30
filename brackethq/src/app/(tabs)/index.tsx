@@ -53,20 +53,17 @@ const Index = () => {
           const isDone = item.status === "Klaar";
 
           return (
-            <Link
-              href={{ pathname: "/tournament/[id]", params: { id: String(item.id) } }}
-              asChild
-            >
-              <Pressable style={[styles.card, isDone && styles.cardDone]}>
+            <Link href={{ pathname: "/tournament/[id]", params: { id: String(item.id) } }} asChild>
+              <Pressable style={styles.card}>
                 <Text style={styles.cardTitle}>{item.name}</Text>
-                <Text style={[styles.meta, isDone && styles.metaDone]}>
+                <Text style={styles.meta}>
                   {item.game} · {item.status}
                 </Text>
-                <Text style={[styles.meta, isDone && styles.metaDone]}>
+                <Text style={styles.meta}>
                   {item.participant_count}{" "}
                   {item.is_team ? `teams (${item.players_per_team} spelers / team)` : "spelers"}
                 </Text>
-                <Text style={[styles.meta, isDone && styles.metaDone]}>
+                <Text style={styles.meta}>
                   Host: {item.host_name}
                 </Text>
               </Pressable>

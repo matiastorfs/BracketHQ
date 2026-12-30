@@ -227,7 +227,6 @@ const TournamentDetailPage = () => {
   }
 
   async function resetBracket() {
-    
     if (!isHost || !tournament) return;
 
     const { error: statusError } = await supabase

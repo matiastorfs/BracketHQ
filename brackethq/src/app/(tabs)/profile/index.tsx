@@ -1,14 +1,19 @@
-import React, { useContext } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import React, { useContext, useState } from "react";
+import { Alert, StyleSheet, Text, View, Image, Pressable } from "react-native";
 import Constants from "expo-constants";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors } from "../../../stylingcolors";
 import NotLoggedIn from "../../notLoggedInPage";
 import { AuthContext } from "../../../context/AuthContext";
+import * as ImagePicker from 'expo-image-picker';
+import { supabase } from "../../../lib/supabase";
 
 const Profile = () => {
   const { session, loading } = useContext(AuthContext);
+  const [image, setImage] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+
 
   if (!session) {
     return <NotLoggedIn />;
@@ -18,15 +23,41 @@ const Profile = () => {
   const activeTournaments = session.user.user_metadata?.active_tournaments;
   const expiredTournaments = session.user.user_metadata?.expired_tournaments;
 
+  const pickImage = async () => {
+    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permissionResult.granted) {
+      Alert.alert('Toegang nodig', 'Geef toegang om je galerij te openen');
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+
+    if (!result.canceled) {
+      setImage(result.assets[0].uri);
+    }
+  };
+
+  
+  const avatar_url = session?.user.user_metadata?.avatar_url ?? null
+
+
   return (
     <SafeAreaView style={styles.container}>
       <Text style={styles.brand}>BracketHQ</Text>
       <Text style={styles.subtitle}>Mijn profiel</Text>
 
-      <View style={styles.profileCard}>
-        <View style={styles.avatarBox}>
-          <Ionicons name="person-outline" size={64} color={colors.accent} />
-        </View>
+        <View style={styles.profileCard}>
+        <Pressable style={styles.avatarBox} onPress={pickImage}>
+          {
+            image && <Image source={{ uri: image }} />
+          }
+        </Pressable>
 
         <Text style={styles.username}>{username}</Text>
 
