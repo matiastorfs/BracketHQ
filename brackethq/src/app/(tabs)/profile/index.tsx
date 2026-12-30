@@ -40,7 +40,9 @@ const Profile = () => {
           upsert: true,
         });
 
-      if (uploadError) throw uploadError;
+      if (uploadError) {
+        Alert.alert("Fout bij uploaden")
+      }
 
       const { data } = supabase.storage.from("avatars").getPublicUrl(filePath);
       const publicUrl = data.publicUrl;
