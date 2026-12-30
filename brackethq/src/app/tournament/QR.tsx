@@ -10,15 +10,15 @@ const Profile = () => {
   if (!id) {
     Alert.alert("Er is geen id gevonden")
   }
-  const qrValue = `brackethq://tournament/${id}`;
+  const qr = `brackethq://tournament/${id}`;
 
   return (
     <SafeAreaView>
       <Text>BracketHQ</Text>
       <View style={{ backgroundColor: "#fff", padding: 16 }}>
-        <QRCode value={qrValue} size={220} />
+        <QRCode value={qr} size={220} />
       </View>
-      <Text>{qrValue}</Text>
+      <Text>{qr}</Text>
     </SafeAreaView>
   );
 };
